@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Üç An — masukyus</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #faf9f7;
+      --bg2: #f2f0ec;
+      --text: #1a1a1a;
+      --text2: #555;
+      --text3: #999;
+      --border: rgba(0,0,0,0.12);
+      --border2: rgba(0,0,0,0.22);
+      --radius: 12px;
+      --radius-lg: 16px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111;
+        --bg2: #1c1c1c;
+        --text: #f0f0f0;
+        --text2: #aaa;
+        --text3: #666;
+        --border: rgba(255,255,255,0.1);
+        --border2: rgba(255,255,255,0.2);
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .root {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .phase { display: none; flex-direction: column; align-items: center; gap: 2rem; }
+    .phase.active { display: flex; animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1); }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+
+    .entry-label { font-size:12px; color:var(--text3); letter-spacing:0.12em; text-transform:uppercase; text-align:center; }
+    .entry-tagline { font-size:22px; color:var(--text); text-align:center; line-height:1.55; font-weight:400; max-width:400px; }
+    .entry-sub { font-size:14px; color:var(--text2); text-align:center; line-height:1.75; }
+
+    .entry-input {
+      width:100%; font-size:16px; padding:14px 18px;
+      border-radius:var(--radius-lg); border:1px solid var(--border2);
+      background:var(--bg); color:var(--text); outline:none;
+      transition:border-color 0.2s; font-family:var(--font);
+    }
+    .entry-input:focus { border-color:var(--text3); }
+    .entry-input::placeholder { color:var(--text3); }
+
+    .entry-btn {
+      width:100%; padding:13px; border-radius:var(--radius-lg);
+      border:1px solid var(--border2); background:transparent;
+      color:var(--text); font-size:14px; font-weight:500;
+      cursor:pointer; transition:background 0.2s; font-family:var(--font);
+    }
+    .entry-btn:hover { background:var(--bg2); }
+
+    .examples-row { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+    .ex-chip {
+      font-size:12px; padding:6px 14px; border-radius:20px;
+      border:1px solid var(--border); background:transparent;
+      color:var(--text3); cursor:pointer; transition:all 0.2s; font-family:var(--font);
+    }
+    .ex-chip:hover { background:var(--bg2); color:var(--text); }
+
+    .moments-goal { font-size:12px; color:var(--text3); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:6px; text-align:center; }
+    .moments-goal-text { font-size:18px; color:var(--text); font-weight:500; text-align:center; }
+
+    .mnav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+    .mnav-btn {
+      font-size:12px; padding:7px 16px; border-radius:20px;
+      border:1px solid var(--border); background:transparent;
+      color:var(--text3); cursor:pointer; transition:all 0.2s; font-family:var(--font);
+    }
+    .mnav-btn.active, .mnav-btn:hover { background:var(--bg2); color:var(--text); border-color:var(--border2); }
+
+    .moment-card { width:100%; border-radius:var(--radius-lg); border:1px solid; overflow:hidden; animation:fadeUp 0.45s cubic-bezier(0.16,1,0.3,1); }
+    .mc-top { padding:1.5rem 1.5rem 1.2rem; }
+    .mc-an { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; font-weight:500; margin-bottom:10px; }
+    .mc-quote { font-size:18px; line-height:1.65; margin-bottom:14px; }
+    .wfade { opacity:0.5; font-size:16px; }
+    .wmid  { opacity:0.8; font-size:18px; font-weight:500; }
+    .wbold { opacity:1; font-size:22px; font-weight:500; }
+    .mc-personal { font-size:15px; line-height:1.8; font-style:italic; }
+    .mc-bottom { padding:1rem 1.5rem 1.5rem; border-top:0.5px solid; }
+    .mc-insight { font-size:13px; line-height:1.7; }
+
+    /* Karar */
+    .card-karar { background:#f8f5ff; border-color:#c4b5fd; }
+    .card-karar .mc-an { color:#7c3aed; }
+    .card-karar .mc-personal { color:#4c1d95; }
+    .card-karar .mc-bottom { border-color:#ddd6fe; background:#f3eeff; }
+    .card-karar .mc-insight { color:#5b21b6; }
+    /* Başlangıç */
+    .card-baslangic { background:#fffcf0; border-color:#fcd34d; }
+    .card-baslangic .mc-an { color:#b45309; }
+    .card-baslangic .mc-personal { color:#78350f; }
+    .card-baslangic .mc-bottom { border-color:#fde68a; background:#fffbeb; }
+    .card-baslangic .mc-insight { color:#92400e; }
+    /* Bitiş */
+    .card-bitis { background:#f0fdf8; border-color:#6ee7b7; }
+    .card-bitis .mc-an { color:#065f46; }
+    .card-bitis .mc-personal { color:#064e3b; }
+    .card-bitis .mc-bottom { border-color:#a7f3d0; background:#ecfdf5; }
+    .card-bitis .mc-insight { color:#047857; }
+
+    @media (prefers-color-scheme: dark) {
+      .card-karar { background:#1a1530; border-color:#534AB7; }
+      .card-karar .mc-an { color:#a78bfa; } .card-karar .mc-personal { color:#c4b5fd; }
+      .card-karar .mc-bottom { border-color:#3d2f6a; background:#13102a; } .card-karar .mc-insight { color:#a78bfa; }
+      .card-baslangic { background:#1c1200; border-color:#b45309; }
+      .card-baslangic .mc-an { color:#fbbf24; } .card-baslangic .mc-personal { color:#fcd34d; }
+      .card-baslangic .mc-bottom { border-color:#78350f; background:#120c00; } .card-baslangic .mc-insight { color:#fbbf24; }
+      .card-bitis { background:#001a10; border-color:#065f46; }
+      .card-bitis .mc-an { color:#34d399; } .card-bitis .mc-personal { color:#6ee7b7; }
+      .card-bitis .mc-bottom { border-color:#064e3b; background:#001208; } .card-bitis .mc-insight { color:#34d399; }
+    }
+
+    .final-divider { width:100%; border:none; border-top:0.5px solid var(--border); }
+    .final-original { text-align:center; padding:1rem 0; }
+    .fo-line1 { font-size:14px; opacity:0.5; color:var(--text); line-height:1.9; }
+    .fo-line2 { font-size:16px; opacity:0.78; font-weight:500; color:var(--text); line-height:1.9; }
+    .fo-line3 { font-size:19px; font-weight:500; color:var(--text); line-height:1.9; }
+    .fo-line4 { font-size:17px; font-weight:500; color:var(--text); line-height:1.9; }
+    .fo-author { font-size:12px; color:var(--text3); letter-spacing:0.08em; margin-top:8px; }
+
+    .restart-btn {
+      font-size:13px; padding:9px 22px; border-radius:20px;
+      border:1px solid var(--border); background:transparent;
+      color:var(--text2); cursor:pointer; transition:all 0.2s; font-family:var(--font);
+    }
+    .restart-btn:hover { background:var(--bg2); color:var(--text); }
+  </style>
+</head>
+<body>
+<div class="root">
+
+  <!-- GİRİŞ -->
+  <div class="phase active" id="phase-entry">
+    <p class="entry-label">masukyus</p>
+    <p class="entry-tagline">Hayatında şu an bir şey var —<br>ne olduğunu yaz.</p>
+    <p class="entry-sub">Bir hedef, bir karar, bir şeyi bırakmak.<br>Üç andaki seni göreceğiz.</p>
+    <input class="entry-input" id="goal-input" type="text" placeholder="örn: müzik yapmaya başlamak istiyorum" maxlength="120" />
+    <div class="examples-row">
+      <button class="ex-chip" onclick="setExample('şehir değiştirmeye karar verdim')">şehir değiştirmek</button>
+      <button class="ex-chip" onclick="setExample('roman yazmak istiyorum')">roman yazmak</button>
+      <button class="ex-chip" onclick="setExample('işimi bırakmaya karar verdim')">işi bırakmak</button>
+      <button class="ex-chip" onclick="setExample('spor yapmaya başladım')">spor başlamak</button>
+    </div>
+    <button class="entry-btn" onclick="startJourney()">Üç anıma bak →</button>
+  </div>
+
+  <!-- ANLAR -->
+  <div class="phase" id="phase-moments">
+    <div>
+      <p class="moments-goal">senin yolculuğun</p>
+      <p class="moments-goal-text" id="display-goal"></p>
+    </div>
+    <div class="mnav">
+      <button class="mnav-btn active" id="nav-karar" onclick="showMoment('karar')">An I — Karar</button>
+      <button class="mnav-btn" id="nav-baslangic" onclick="showMoment('baslangic')">An II — Başlangıç</button>
+      <button class="mnav-btn" id="nav-bitis" onclick="showMoment('bitis')">An III — Bitiş</button>
+    </div>
+    <div id="moment-card-wrap"></div>
+    <hr class="final-divider">
+    <div class="final-original">
+      <p class="fo-line1">Bir Şeyi yapmaya karar verdiğiniz Andaki Siz,</p>
+      <p class="fo-line2">Bİr ŞEye başladığınız ANdaki Sİz</p>
+      <p class="fo-line3">ve BİR ŞEYi bitirdiğiniz andaki SİZ</p>
+      <p class="fo-line4">bambaşka kimselersiniz.</p>
+      <p class="fo-author">— masukyus</p>
+    </div>
+    <button class="restart-btn" onclick="restart()">Başka bir şey yaz</button>
+  </div>
+
+</div>
+
+<script>
+const presets = {
+  "şehir değiştirmeye karar verdim": {
+    karar: { personal: "Haritaya bakıyorum ve o şehrin adını her okuduğumda içimde bir şey kımıldıyor. Henüz hiçbir şey değişmedi, ama ben zaten değiştim. Kararın veriliş anı böyle bir şey — hareket etmeden önce uçmak.", insight: "Karar anındaki sen, henüz hiçbir bedel ödememiş biridir. Bu yüzden hem en cesur hem de en hafif sensin." },
+    baslangic: { personal: "İlk kutu karşımda duruyor. Ellerimi bir şeye koyuyorum ve o şeyin ağırlığını hissediyorum — sadece eşyanın değil, bıraktığım her şeyin. Başlamak sanıldığı gibi özgürleştirici değil; daha çok bir kapının kapanma sesi.", insight: "Başlangıç anındaki sen, kararın romantizmini gerçeğin ağırlığıyla ilk kez buluşturan kişidir." },
+    bitis: { personal: "Artık o şehirde yaşıyorum. Eski adresim artık başka birine ait. Karar veren o insan çok uzaklarda kaldı — onun heyecanını tam hatırlamıyorum, sadece izini görüyorum. Buraya geldim ama 'gelmek' diye bir şey yok artık; sadece 'burada olmak' var.", insight: "Bitiş anındaki sen artık hayal eden değil, bilen biridir. Bu bilgi hem kazanç hem kayıptır." }
+  },
+  "roman yazmak istiyorum": {
+    karar: { personal: "Beyaz sayfaya bakıyorum ve orada henüz var olmayan insanları görüyorum. Bu his uçuyor — her şeyi yazabileceğimi, her şeyi anlatabileceğimi sanıyorum. Karar anı böyle bir yanılsamanın içinde doğar.", insight: "Bu andaki sen, sonsuz bir potansiyelin içinde durur. Henüz tek bir kelime yazmadın ve bu yüzden henüz başarısız da olmadın." },
+    baslangic: { personal: "İlk sayfayı yazıyorum ve cümleler zihnimde olduğu gibi çıkmıyor. Karakterler beklenmedik yerlere gidiyor, hikaye direniyor. Başlamak, hayalimdeki romanın biraz da ölmesi demek.", insight: "Başlangıç anındaki sen hayal ile gerçeği ilk kez yüz yüze getirir. Bu yüzleşmeyi atlatanlar devam eder." },
+    bitis: { personal: "Son noktayı koydum. Ama o son noktanın ardından garip bir sessizlik var — ne tam bir sevinç ne de huzur. Sanki uzun süre taşıdığım bir şeyi bıraktım ve ellerim boş hissediyor. Bitiren ben, başlayan beni artık tam olarak anlamıyor.", insight: "Bitirdiğinde o romanı yazan kişi, onu hayal eden kişiden bambaşkasıdır. İkisi de gerekli, ikisi de ayrı." }
+  },
+  "işimi bırakmaya karar verdim": {
+    karar: { personal: "Sabah kalktım ve ilk defa 'hayır' diyebildim — en azından içimden. Kimseye söylemedim henüz ama bir şey değişti. Karar vermek bazen böyle olur: dışarıda hiçbir şey değişmeden içeride bir kapı kapanır.", insight: "Karar anındaki sen henüz bedelini ödememiş biridir. Bu yüzden en net, en kararlı sensin." },
+    baslangic: { personal: "İstifamı verdim. Artık her sabah o masaya gitmiyorum ama bir türlü tam olarak gitmemişim gibi hissediyorum. Başlamak — yani gerçekten bırakmak — düşündüğümden çok daha karmaşık bir şey.", insight: "Başlangıç anındaki sen özgürlüğün bir yük da taşıyabileceğini ilk kez fark eder." },
+    bitis: { personal: "Üç ay olmuş. Artık o işi, o masayı, o insanları çok daha uzaktan görüyorum. Karar veren o insan neden bu kadar korkuyordu, tam anlayamıyorum — ama onu da yargılamıyorum. O başka bir insandı.", insight: "Bitiş anındaki sen hem kaybettiğini hem kazandığını aynı anda taşır. Bu ikisi birbirini silmez." }
+  },
+  "spor yapmaya başladım": {
+    karar: { personal: "O gece yatağa uzanırken bir şey karar kıldı içimde. Yarın başlıyorum dedim. O an öyle temiz, öyle mümkündü ki — bütün olasılıklar açıktı, hiçbir şey zorlanmamıştı henüz.", insight: "Karar anındaki sen her sabah erken kalkmayı hayal eder ama hiç yorulmamıştır. Bu tazelik gerçektir — ama uzun sürmez." },
+    baslangic: { personal: "İlk hafta geçti. Kaslarım ağrıyor, programım bozuldu, bir gün atladım. Başlamak sandığım gibi değil — bir alışkanlık değil henüz, sadece tekrarlanan bir çaba. Karar veren o ben'in enerjisi nerede bilmiyorum.", insight: "Başlangıç anındaki sen alışkanlığın değil iradenin içindedir. Bu çok daha yorucu bir yerdir." },
+    bitis: { personal: "Artık düşünmeden gidiyorum. Vücudum farklı, ama daha büyük değişiklik şu: o sabah 'başlıyorum' diyen insanı artık tanımıyorum tam olarak. O insan çok şey hayal etti — ben ise sadece devam ettim.", insight: "Bitiş anındaki sen alışkanlığın içindedir artık. İrade değil, kimlik. Bu dönüşümün en sessiz halidir." }
+  }
+};
+
+let currentData = null;
+
+function setExample(val) { document.getElementById('goal-input').value = val; }
+
+function showPhase(id) {
+  document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startJourney() {
+  const goal = document.getElementById('goal-input').value.trim();
+  if (!goal) return;
+  currentData = presets[goal] || generateGeneric(goal);
+  document.getElementById('display-goal').textContent = goal;
+  showMoment('karar');
+  showPhase('phase-moments');
+}
+
+function generateGeneric(goal) {
+  return {
+    karar: {
+      personal: `"${goal}" diye bir şey kafama yerleşti. Henüz hiçbir şey değişmedi ama ben değiştim. Karar vermek böyle — hareket etmeden önce uçmak.`,
+      insight: "Karar anındaki sen henüz hiçbir bedel ödememiş biridir. En hafif, en cesur sensin."
+    },
+    baslangic: {
+      personal: "İlk adımı attım. Ama başlamak sandığım gibi özgürleştirici değildi — daha çok o şeyin ağırlığını ilk kez hissetmek gibi.",
+      insight: "Başlangıç anındaki sen, hayali gerçekle ilk kez yüzleştirir. Bu yüzleşmeyi atlatanlar devam eder."
+    },
+    bitis: {
+      personal: "Bitti. Ve şimdi garip bir sessizlik var. Karar veren o insan çok uzaklarda kaldı — bitiren ben, başlayan beni artık tam olarak anlamıyor.",
+      insight: "Bitiş anındaki sen artık hayal eden değil, bilen biridir. Bu bilgi hem kazanç hem kayıptır."
+    }
+  };
+}
+
+const meta = {
+  karar:     { cardClass:'card-karar',     anLabel:'An I — Karar',     q:`<span class="wfade">Bir</span> <span class="wfade">Şeyi</span> <span class="wfade">yapmaya</span> <span class="wfade">karar</span> <span class="wfade">verdiğiniz</span> <span class="wfade">Andaki</span> <span class="wfade">Siz</span>` },
+  baslangic: { cardClass:'card-baslangic', anLabel:'An II — Başlangıç', q:`<span class="wmid">Bİr</span> <span class="wmid">ŞEye</span> <span class="wmid">başladığınız</span> <span class="wmid">ANdaki</span> <span class="wmid">Sİz</span>` },
+  bitis:     { cardClass:'card-bitis',     anLabel:'An III — Bitiş',    q:`<span class="wbold">BİR</span> <span class="wbold">ŞEYi</span> <span class="wbold">bitirdiğiniz</span> <span class="wbold">andaki</span> <span class="wbold">SİZ</span>` }
+};
+
+function showMoment(key) {
+  document.querySelectorAll('.mnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-' + key).classList.add('active');
+  const m = meta[key]; const d = currentData[key];
+  document.getElementById('moment-card-wrap').innerHTML = `
+    <div class="moment-card ${m.cardClass}">
+      <div class="mc-top">
+        <p class="mc-an">${m.anLabel}</p>
+        <p class="mc-quote">${m.q}</p>
+        <p class="mc-personal">${d.personal}</p>
+      </div>
+      <div class="mc-bottom">
+        <p class="mc-insight">${d.insight}</p>
+      </div>
+    </div>`;
+}
+
+function restart() {
+  currentData = null;
+  document.getElementById('goal-input').value = '';
+  showPhase('phase-entry');
+}
+
+document.getElementById('goal-input').addEventListener('keydown', e => { if (e.key==='Enter') startJourney(); });
+</script>
+</body>
+</html>
